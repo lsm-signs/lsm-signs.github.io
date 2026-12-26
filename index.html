@@ -32,9 +32,6 @@ nav button::before{content:'';width:3px;height:14px;border-radius:2px}
 nav button:hover,nav [aria-pressed=true]{color:#fff;background:var(--surface)}
 nav [aria-pressed=true]::before{background:var(--red)}
 .sw{width:10px;height:10px;border-radius:50%;margin-left:auto;border:1px solid rgba(255,255,255,.35)}
-.readout{border-top:1px solid var(--line)}
-.ro{display:flex;align-items:baseline;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
-.ro b{font-size:19px;font-weight:600;letter-spacing:-.04em}
 .foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .foot a{color:var(--muted);text-decoration:none}
 .foot a:hover{color:#fff}
@@ -68,7 +65,7 @@ main{flex:1;padding:64px 56px 96px}
 @media(max-width:900px){
 .shell{flex-direction:column}
 .rail{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;border-right:0;border-bottom:1px solid var(--line)}
-.coord,.readout,.foot{display:none}
+.coord,.foot{display:none}
 nav{flex-direction:row;margin-left:auto}
 nav .sw{margin-left:0}
 main{width:100%;padding:36px 22px 72px}
@@ -94,11 +91,6 @@ nav button{padding:11px 9px;font-size:13px;gap:7px}
       <button data-c="cyan" aria-pressed="false">Cyan<i class="sw" style="background:#1fcccc"></i></button>
       <button data-c="white" aria-pressed="false">White<i class="sw" style="background:#fff"></i></button>
     </nav>
-    <div class="readout">
-      <div class="ro"><b>15</b><span class="mono">Signs</span></div>
-      <div class="ro"><b>4</b><span class="mono">Sizes</span></div>
-      <div class="ro"><b>3</b><span class="mono">Colours</span></div>
-    </div>
     <div class="foot">
       <a class="mono" href="https://www.latitude.rip" target="_blank" rel="noopener">latitude.rip &#8599;</a>
     </div>
