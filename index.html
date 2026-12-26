@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSM Signs</title>
+<meta name="claude:search" content="Sign gallery for LSM, Latitude Speedmapping. Shows 15 Trackmania signs in black, cyan and white across 6x1, 4x1, 2x1 and 1x1 sizes. Click a sign to copy its dashmap link. Dark page with a left sidebar and colour filter.">
+<link rel="icon" type="image/png" href="assets/favicon-src.png">
+<style>
+@font-face{font-family:'Geist';font-weight:400;font-display:swap;src:url('assets/fonts/Geist-Regular.woff2') format('woff2')}
+@font-face{font-family:'Geist';font-weight:500;font-display:swap;src:url('assets/fonts/Geist-Medium.woff2') format('woff2')}
+@font-face{font-family:'Geist';font-weight:600;font-display:swap;src:url('assets/fonts/Geist-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Geist Mono';font-weight:400;font-display:swap;src:url('assets/fonts/GeistMono-Regular.woff2') format('woff2')}
+
+:root{color-scheme:dark;--red:#e03333;--cyan:#1fcccc;--bg:#1a1a1a;--surface:rgba(255,255,255,.032);--surface-2:rgba(255,255,255,.062);
+--line:rgba(255,255,255,.085);--line-strong:rgba(255,255,255,.17);--muted:rgba(255,255,255,.62);--dim:rgba(255,255,255,.5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:600;letter-spacing:-.05em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+::selection{background:var(--red)}
+.mono{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+.shell{display:flex;align-items:flex-start;min-height:100vh}
+.rail{width:264px;flex-shrink:0;position:sticky;top:0;height:100vh;background:rgba(255,255,255,.022);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:30px;padding:30px 26px;overflow-y:auto}
+.brand img{height:26px;display:block}
+.coord{font-size:10px;margin-top:-18px;white-space:nowrap}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--muted);background:none;border:0;padding:11px 12px;border-radius:8px;text-align:left;transition:.15s}
+nav button::before{content:'';width:3px;height:14px;border-radius:2px}
+nav button:hover,nav [aria-pressed=true]{color:#fff;background:var(--surface)}
+nav [aria-pressed=true]::before{background:var(--red)}
+.sw{width:10px;height:10px;border-radius:50%;margin-left:auto;border:1px solid rgba(255,255,255,.35)}
+.readout{border-top:1px solid var(--line)}
+.ro{display:flex;align-items:baseline;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.ro b{font-size:19px;font-weight:600;letter-spacing:-.04em}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:#fff}
+
+main{flex:1;padding:64px 56px 96px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;margin-bottom:40px}
+.head h1{font-size:34px}
+.tag{display:block;color:var(--red);margin-bottom:12px;font-weight:400}
+.size{margin-bottom:40px}
+.size h2{font-size:19px;letter-spacing:-.03em;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.one .grid{grid-template-columns:minmax(0,720px)}
+.one .sq .grid{grid-template-columns:minmax(0,360px)}
+.sign{display:block;width:100%;padding:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;transition:.15s}
+.sign[hidden]{display:none}
+.sign:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.sign img{display:block;width:100%;height:auto;border-radius:6px;outline:1px solid var(--line);outline-offset:-1px;object-fit:cover}
+.cap{display:flex;justify-content:space-between;gap:10px;padding:10px 2px 1px;font-size:13.5px;font-weight:500}
+.cap .mono{line-height:1.6}
+.sign:hover .mono{color:#fff}
+.sign.ok{border-color:var(--cyan)}
+.sign.ok .mono{color:var(--cyan)}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);width:max-content;background:#1a1a1a;border:1px solid var(--line-strong);font-size:13px;font-weight:500;padding:12px 20px;border-radius:100px;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast span{color:var(--cyan);overflow-wrap:anywhere;user-select:all}
+#toast.error{border-radius:16px}
+
+@media(max-width:900px){
+.shell{flex-direction:column}
+.rail{position:static;width:100%;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;border-right:0;border-bottom:1px solid var(--line)}
+.coord,.readout,.foot{display:none}
+nav{flex-direction:row;margin-left:auto}
+nav .sw{margin-left:0}
+main{width:100%;padding:36px 22px 72px}
+}
+@media(max-width:620px){
+nav{margin-left:0;width:100%}
+nav button{padding:11px 9px;font-size:13px;gap:7px}
+.grid,.one .grid,.one .sq .grid{grid-template-columns:minmax(0,1fr)}
+.sq .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sq .sign{padding:6px}.sq .cap .mono{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="./"><img src="assets/lsm-logo.svg" alt="LSM"></a>
+    <div class="coord mono">LAT 48.85&deg;N // LON 02.35&deg;E</div>
+    <nav id="nav" aria-label="Sign colour">
+      <button data-c="all" aria-pressed="true">All signs</button>
+      <button data-c="black" aria-pressed="false">Black<i class="sw" style="background:#1a1a1a"></i></button>
+      <button data-c="cyan" aria-pressed="false">Cyan<i class="sw" style="background:#1fcccc"></i></button>
+      <button data-c="white" aria-pressed="false">White<i class="sw" style="background:#fff"></i></button>
+    </nav>
+    <div class="readout">
+      <div class="ro"><b>15</b><span class="mono">Signs</span></div>
+      <div class="ro"><b>4</b><span class="mono">Sizes</span></div>
+      <div class="ro"><b>3</b><span class="mono">Colours</span></div>
+    </div>
+    <div class="foot">
+      <a class="mono" href="https://www.latitude.rip" target="_blank" rel="noopener">latitude.rip &#8599;</a>
+    </div>
+  </aside>
+  <main>
+    <div class="head">
+      <h1><span class="tag mono">// Latitude Speedmapping</span>LSM signs</h1>
+      <div class="mono">Click a sign to copy its link</div>
+    </div>
+    <div id="board"></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+// To add a sign: add its row or colour here and put a small preview in thumbs/.
+const A = 'https://download.dashmap.live/27dc3cf8-a646-4b79-b0da-a5baa39e5a24/';
+const B = 'https://download.dashmap.live/98befaea-5a4f-409c-b04e-297dc1e1e0e4/';
+const COLORS = ['black', 'cyan', 'white'];
+const ROWS = [
+  { size: '6x1', base: B, w: 600, h: 100 },
+  { size: '4x1', base: A, w: 600, h: 150 },
+  { size: '2x1', base: A, w: 600, h: 300 },
+  { size: '2x1', base: A, w: 600, h: 300, suffix: '_subtle', label: '2x1 subtle' },
+  { size: '1x1', base: A, w: 600, h: 600, cls: 'sq' }
+];
+const board = document.getElementById('board'), toast = document.getElementById('toast');
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+board.innerHTML = ROWS.map(r => `<section class="size ${r.cls || ''}"><h2>${r.label || r.size}</h2><div class="grid">${COLORS.map(c => {
+  const name = `${r.size}_lsm_${c}${r.suffix || ''}`;
+  return `<button class="sign" data-c="${c}" data-url="${r.base}${name}.jpg" aria-label="Copy link: ${r.label || r.size} ${c}">
+    <img src="thumbs/${name}.webp" width="${r.w}" height="${r.h}" style="aspect-ratio:${r.w}/${r.h}" alt="">
+    <span class="cap">${cap(c)}<span class="mono">Copy</span></span></button>`;
+}).join('')}</div></section>`).join('');
+
+// Previews show at once; the full-size sign replaces each one when it has loaded.
+for (const s of board.querySelectorAll('.sign')) {
+  const full = new Image();
+  full.onload = () => { s.querySelector('img').src = full.src; };
+  full.src = s.dataset.url;
+}
+
+function legacyCopy(text) {
+  const t = document.createElement('textarea');
+  t.value = text; t.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  t.remove(); return ok;
+}
+let timer;
+function say(msg, url, bad) {
+  toast.className = 'show' + (bad ? ' error' : '');
+  toast.textContent = msg + ' ';
+  const u = document.createElement('span');
+  u.textContent = bad ? url : url.split('/').pop();
+  toast.append(u);
+  clearTimeout(timer); timer = setTimeout(() => toast.className = '', bad ? 9000 : 1800);
+}
+board.addEventListener('click', async e => {
+  const s = e.target.closest('.sign'); if (!s) return;
+  const url = s.dataset.url; let ok = true;
+  try { await navigator.clipboard.writeText(url); } catch (err) { ok = legacyCopy(url); s.focus(); }
+  if (!ok) return say('Copy was blocked. Select the link:', url, true);
+  const l = s.querySelector('.mono'); s.classList.add('ok'); l.textContent = 'Copied';
+  setTimeout(() => { s.classList.remove('ok'); l.textContent = 'Copy'; }, 1400);
+  say('Link copied', url);
+});
+document.getElementById('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = b.dataset.c;
+  for (const x of document.querySelectorAll('#nav button')) x.setAttribute('aria-pressed', x === b);
+  board.classList.toggle('one', c !== 'all');
+  for (const s of board.querySelectorAll('.sign')) s.hidden = c !== 'all' && s.dataset.c !== c;
+});
+}
+</script>
+</body>
+</html>
